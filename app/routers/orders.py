@@ -28,6 +28,8 @@ def get_current_user_id(request: Request) -> Optional[int]:
 @router.get("", response_class=HTMLResponse)
 async def list_orders(request: Request, db: Session = Depends(get_db)):
     user_id = get_current_user_id(request)
+    if user_id is None:
+        return HTMLResponse("<h2>로그인이 필요합니다</h2>", status_code=401)
     orders = db.query(Order).filter(Order.user_id == user_id).all()
     return templates.TemplateResponse("orders.html", {"request": request, "orders": orders})
 
