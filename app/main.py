@@ -4,6 +4,7 @@ from fastapi.templating import Jinja2Templates
 from app.database import engine, Base
 import app.models  # noqa: F401 — create_all 전에 모든 모델 등록
 from app.routers import auth as auth_router
+from app.routers import products as products_router
 
 Base.metadata.create_all(bind=engine)
 
@@ -12,6 +13,7 @@ app.mount("/static", StaticFiles(directory="app/static"), name="static")
 templates = Jinja2Templates(directory="app/templates")
 
 app.include_router(auth_router.router)
+app.include_router(products_router.router)
 
 @app.get("/")
 async def root(request: Request):

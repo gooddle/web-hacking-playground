@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ product.name }}</h2>
+<p>{{ product.description }}</p>
+<p>가격: {{ product.price }}원</p>
+
+<h3>리뷰</h3>
+{% for review in reviews %}
+<div style="border:1px solid #ddd;padding:10px;margin:5px 0;">
+  {# 취약: | safe 필터 → HTML 이스케이프 없이 렌더링 (Stored XSS) #}
+  {{ review.content | safe }}
+</div>
+{% endfor %}
+
+<h3>리뷰 작성</h3>
+<form method="post" action="/products/{{ product.id }}/review">
+  <textarea name="content" rows="4" cols="50"></textarea><br>
+  <button type="submit">리뷰 등록</button>
+</form>
+{% endblock %}
