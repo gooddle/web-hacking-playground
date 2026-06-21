@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>ShopPwn</title>
+  <style>
+    body { font-family: sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; }
+    nav a { margin-right: 15px; }
+    .error { color: red; }
+    table { border-collapse: collapse; width: 100%; }
+    td, th { border: 1px solid #ddd; padding: 8px; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="/">Home</a> <a href="/products">Products</a>
+    <a href="/orders">Orders</a> <a href="/auth/login">Login</a>
+    <a href="/auth/register">Register</a> <a href="/admin">Admin</a>
+  </nav>
+  <hr>
+  {% block content %}{% endblock %}
+</body>
+</html>

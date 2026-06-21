@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+*.env
+secrets/
+docs/superpowers/
+__pycache__/
+*.pyc
+.venv/
+venv/
+app/static/uploads/
+.idea/
+.vscode/
+.superpowers/
