@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>주문 #{{ order.id }}</h2>
+<p>총액: {{ order.total_price }}원</p>
+<p>상태: {{ order.status }}</p>
+<p>주문자 ID: {{ order.user_id }}</p>
+{% endblock %}
