@@ -9,17 +9,39 @@ from app.vulns.privilege_escalation import promote_user_vulnerable
 router = APIRouter(prefix="/admin", tags=["admin"])
 templates = Jinja2Templates(directory="app/templates")
 
+def get_current_user_id_from_request(request: Request) -> int | None:
+    from jose import jwt, JWTError
+    from app.config import settings
+    token = request.cookies.get("access_token")
+    if not token:
+        return None
+    try:
+        payload = jwt.decode(token, settings.secret_key, algorithms=["HS256"])
+        return int(payload.get("sub", 0))
+    except JWTError:
+        return None
+
 @router.get("", response_class=HTMLResponse)
 async def admin_panel(request: Request, db: Session = Depends(get_db)):
-    # 취약: 인증/권한 확인 없이 누구나 접근 가능
+    requester_id = get_current_user_id_from_request(request)
+    if not requester_id:
+        return HTMLResponse("로그인이 필요합니다", status_code=401)
+    requester = db.query(User).filter(User.id == requester_id).first()
+    if not requester or requester.role != "admin":
+        return HTMLResponse("관리자만 접근 가능합니다", status_code=403)
     users = db.query(User).all()
     return templates.TemplateResponse("admin.html", {"request": request, "users": users})
 
 @router.post("/promote")
 async def promote(
+    request: Request,
     user_id: int = Form(...),
-    role: str = Form(...),  # 취약: 클라이언트에서 role 값 직접 수신
+    role: str = Form(...),
     db: Session = Depends(get_db),
 ):
-    promote_user_vulnerable(user_id, role, db)
+    requester_id = get_current_user_id_from_request(request)
+    try:
+        promote_user_vulnerable(user_id, role, db, requester_id=requester_id)
+    except PermissionError as e:
+        return HTMLResponse(str(e), status_code=403)
     return RedirectResponse(url="/admin", status_code=302)

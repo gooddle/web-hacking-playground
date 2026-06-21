@@ -31,7 +31,11 @@ async def list_orders(request: Request, db: Session = Depends(get_db)):
 
 @router.get("/{order_id}", response_class=HTMLResponse)
 async def get_order(request: Request, order_id: int, db: Session = Depends(get_db)):
-    order = get_order_without_auth_check(order_id, db)  # 취약: IDOR
+    user_id = get_current_user_id(request)
+    order = get_order_without_auth_check(order_id, db, user_id=user_id)
+    if order is None:
+        from fastapi.responses import HTMLResponse
+        return HTMLResponse("<h2>접근 거부 또는 주문 없음</h2>", status_code=403)
     return templates.TemplateResponse("order_detail.html", {"request": request, "order": order})
 
 @router.post("/checkout")
