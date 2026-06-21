@@ -17,14 +17,15 @@ def get_current_user_id_from_request(request: Request) -> int | None:
         return None
     try:
         payload = jwt.decode(token, settings.secret_key, algorithms=["HS256"])
-        return int(payload.get("sub", 0))
+        sub = payload.get("sub")
+        return int(sub) if sub is not None else None
     except JWTError:
         return None
 
 @router.get("", response_class=HTMLResponse)
 async def admin_panel(request: Request, db: Session = Depends(get_db)):
     requester_id = get_current_user_id_from_request(request)
-    if not requester_id:
+    if requester_id is None:
         return HTMLResponse("로그인이 필요합니다", status_code=401)
     requester = db.query(User).filter(User.id == requester_id).first()
     if not requester or requester.role != "admin":

@@ -20,7 +20,8 @@ def get_current_user_id(request: Request) -> Optional[int]:
         return None
     try:
         payload = jwt.decode(token, settings.secret_key, algorithms=["HS256"])
-        return int(payload.get("sub", 0))
+        sub = payload.get("sub")
+        return int(sub) if sub is not None else None
     except JWTError:
         return None
 
@@ -48,7 +49,9 @@ async def checkout(
     coupon_code: str = Form(""),
     db: Session = Depends(get_db),
 ):
-    user_id = get_current_user_id(request) or 1
+    user_id = get_current_user_id(request)
+    if user_id is None:
+        return HTMLResponse("로그인이 필요합니다", status_code=401)
     # Patched: compute price server-side, ignore any client-supplied total_price
     product = db.query(Product).filter(Product.id == product_id).first()
     if not product:

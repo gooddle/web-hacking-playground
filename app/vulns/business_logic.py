@@ -26,6 +26,6 @@ def apply_coupon_vulnerable(total_price: float, coupon_code: str, db: Session, u
     if user_id is not None:
         redemption = CouponRedemption(coupon_id=coupon.id, user_id=user_id)
         db.add(redemption)
-        db.commit()
+        # Let the caller commit atomically with the order
 
     return final_price

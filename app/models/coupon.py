@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Float, ForeignKey
+from sqlalchemy import Column, Integer, String, Float, ForeignKey, UniqueConstraint
 from app.database import Base
 
 class Coupon(Base):
@@ -16,3 +16,7 @@ class CouponRedemption(Base):
     id = Column(Integer, primary_key=True)
     coupon_id = Column(Integer, ForeignKey("coupons.id"), nullable=False)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+
+    __table_args__ = (
+        UniqueConstraint("coupon_id", "user_id", name="uq_coupon_user"),
+    )
