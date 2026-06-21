@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from typing import Optional
 from app.database import get_db
 from app.models.order import Order, OrderItem
+from app.models.product import Product
 from app.vulns.idor import get_order_without_auth_check
 from app.vulns.business_logic import apply_coupon_vulnerable
 
@@ -32,9 +33,10 @@ async def list_orders(request: Request, db: Session = Depends(get_db)):
 @router.get("/{order_id}", response_class=HTMLResponse)
 async def get_order(request: Request, order_id: int, db: Session = Depends(get_db)):
     user_id = get_current_user_id(request)
+    if user_id is None:
+        return HTMLResponse("<h2>로그인이 필요합니다</h2>", status_code=401)
     order = get_order_without_auth_check(order_id, db, user_id=user_id)
     if order is None:
-        from fastapi.responses import HTMLResponse
         return HTMLResponse("<h2>접근 거부 또는 주문 없음</h2>", status_code=403)
     return templates.TemplateResponse("order_detail.html", {"request": request, "order": order})
 
@@ -43,12 +45,19 @@ async def checkout(
     request: Request,
     product_id: int = Form(...),
     quantity: int = Form(...),
-    total_price: float = Form(...),  # 취약: 클라이언트에서 가격 수신
     coupon_code: str = Form(""),
     db: Session = Depends(get_db),
 ):
     user_id = get_current_user_id(request) or 1
-    final_price = apply_coupon_vulnerable(total_price, coupon_code, db)  # 취약: 비즈니스 로직
+    # Patched: compute price server-side, ignore any client-supplied total_price
+    product = db.query(Product).filter(Product.id == product_id).first()
+    if not product:
+        return HTMLResponse("상품을 찾을 수 없습니다", status_code=404)
+    total_price = product.price * quantity
+    try:
+        final_price = apply_coupon_vulnerable(total_price, coupon_code, db, user_id=user_id)
+    except ValueError as e:
+        return HTMLResponse(str(e), status_code=400)
     order = Order(user_id=user_id, total_price=final_price, status="pending")
     db.add(order)
     db.flush()

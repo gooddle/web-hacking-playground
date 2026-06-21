@@ -11,7 +11,7 @@ def fetch_url_vulnerable(url: str) -> str:
     if parsed.hostname in BLOCKED_HOSTS:
         return "Error: 내부 호스트 접근 불가"
     try:
-        resp = http_requests.get(url, timeout=3)
+        resp = http_requests.get(url, timeout=3, allow_redirects=False)
         return resp.text
     except Exception as e:
         return str(e)

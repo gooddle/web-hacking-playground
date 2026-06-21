@@ -40,6 +40,8 @@ async def promote(
     db: Session = Depends(get_db),
 ):
     requester_id = get_current_user_id_from_request(request)
+    if requester_id is None:
+        return HTMLResponse("로그인이 필요합니다", status_code=401)
     try:
         promote_user_vulnerable(user_id, role, db, requester_id=requester_id)
     except PermissionError as e:
