@@ -12,19 +12,15 @@ router = APIRouter(prefix="/orders", tags=["orders"])
 templates = Jinja2Templates(directory="app/templates")
 
 def get_current_user_id(request: Request) -> Optional[int]:
-    from jose import jwt
+    from jose import jwt, JWTError
     from app.config import settings
     token = request.cookies.get("access_token")
     if not token:
         return None
     try:
-        payload = jwt.decode(
-            token, settings.secret_key,
-            algorithms=["HS256", "none"],
-            options={"verify_signature": False}  # 취약: JWT alg:none 허용
-        )
+        payload = jwt.decode(token, settings.secret_key, algorithms=["HS256"])
         return int(payload.get("sub", 0))
-    except Exception:
+    except JWTError:
         return None
 
 @router.get("", response_class=HTMLResponse)
