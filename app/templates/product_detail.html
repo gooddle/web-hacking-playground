@@ -7,8 +7,8 @@
 <h3>리뷰</h3>
 {% for review in reviews %}
 <div style="border:1px solid #ddd;padding:10px;margin:5px 0;">
-  {# 취약: | safe 필터 → HTML 이스케이프 없이 렌더링 (Stored XSS) #}
-  {{ review.content | safe }}
+  {# 패치: | safe 제거 → 자동 이스케이프 적용 #}
+  {{ review.content }}
 </div>
 {% endfor %}
 
