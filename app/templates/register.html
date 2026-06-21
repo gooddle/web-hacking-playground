@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>회원가입</h2>
+<form method="post" action="/auth/register">
+  <p><label>Username: <input name="username" type="text" required></label></p>
+  <p><label>Email: <input name="email" type="email" required></label></p>
+  <p><label>Password: <input name="password" type="password" required></label></p>
+  <p><button type="submit">가입하기</button></p>
+</form>
+{% endblock %}
