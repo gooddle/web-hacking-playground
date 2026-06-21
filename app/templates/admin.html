@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>관리자 패널</h2>
+<table>
+  <tr><th>ID</th><th>Username</th><th>Role</th><th>권한 변경</th></tr>
+  {% for u in users %}
+  <tr>
+    <td>{{ u.id }}</td><td>{{ u.username }}</td><td>{{ u.role }}</td>
+    <td>
+      <form method="post" action="/admin/promote" style="display:inline">
+        <input type="hidden" name="user_id" value="{{ u.id }}">
+        <select name="role">
+          <option value="user">user</option>
+          <option value="admin">admin</option>
+        </select>
+        <button type="submit">변경</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

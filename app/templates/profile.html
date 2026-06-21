@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>프로필</h2>
+{% if avatar_url %}<p>업로드 완료: <a href="{{ avatar_url }}">{{ avatar_url }}</a></p>{% endif %}
+<h3>아바타 업로드</h3>
+<form method="post" action="/users/avatar" enctype="multipart/form-data">
+  <input type="file" name="file">
+  <button type="submit">업로드</button>
+</form>
+{% endblock %}
